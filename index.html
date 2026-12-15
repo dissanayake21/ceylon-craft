@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceylon Craft & Co. | Sri Lankan Botanicals, Apparel, Tech & Handicrafts</title>
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --accent: #d4a373;
+            --bg: #faf9f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+        .logo span { color: var(--accent); }
+        .header-controls { display: flex; align-items: center; gap: 12px; }
+        
+        .currency-toggle {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .cart-btn {
+            background: var(--accent);
+            color: #1b4332;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(rgba(27, 67, 50, 0.85), rgba(27, 67, 50, 0.85)), url('https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1400&q=80') center/cover;
+            color: white;
+            text-align: center;
+            padding: 3.5rem 5%;
+        }
+        .hero h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
+        .hero p { max-width: 650px; margin: 0 auto 1.2rem; color: #e5e7eb; font-size: 1rem; }
+        .badges { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .badge { background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 15px; font-size: 0.85rem; }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 1.5rem 5%;
+            flex-wrap: wrap;
+        }
+        .cat-btn {
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text);
+            transition: 0.2s;
+        }
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Product Grid */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 5% 4rem; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.06); }
+        .export-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #1b4332;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 12px;
+        }
+        .card img { width: 100%; height: 210px; object-fit: cover; background: #eee; }
+        .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+        .card-cat { font-size: 0.75rem; text-transform: uppercase; color: var(--primary-light); font-weight: 700; letter-spacing: 0.5px; }
+        .card-title { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
+        .card-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; flex: 1; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+        .price { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+        .price-note { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .add-btn:hover { background: var(--primary-light); }
+
+        /* Cart Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            justify-content: flex-end;
+        }
+        .modal-overlay.open { display: flex; }
+        .cart-panel {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 15px; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+        .qty-controls { display: flex; align-items: center; gap: 8px; }
+        .qty-btn { width: 26px; height: 26px; border: 1px solid var(--border); background: #f3f4f6; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        .checkout-box { border-top: 2px solid var(--border); padding-top: 15px; margin-top: 15px; }
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+        .summary-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.95rem; }
+        .summary-total { font-weight: 700; font-size: 1.15rem; color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; }
+        .warn-text { color: #b91c1c; font-size: 0.8rem; margin-top: 6px; display: none; }
+        
+        .whatsapp-btn {
+            width: 100%;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        .whatsapp-btn:hover { background: #1ebe5d; }
+
+        /* Footer */
+        footer { background: #111827; color: #9ca3af; text-align: center; padding: 2rem 5%; font-size: 0.85rem; }
+        footer p { max-width: 700px; margin: 5px auto; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Ceylon Craft <span>& Co.</span></div>
+    <div class="header-controls">
+        <button class="currency-toggle" id="currencyBtn" onclick="toggleCurrency()">Currency: USD ($)</button>
+        <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Authentic Sri Lankan Goods, Delivered Worldwide</h1>
+    <p>Explore sun-dried botanicals, handmade crochet & apparel, handicrafts, and electronics — shipping across Sri Lanka & direct to the USA.</p>
+    <div class="badges">
+        <span class="badge">🇱🇰 Islandwide Delivery (LKR)</span>
+        <span class="badge">🇺🇸 USA & Worldwide Shipping (USD)</span>
+        <span class="badge">📦 Direct WhatsApp Ordering</span>
+    </div>
+</section>
+
+<div class="categories">
+    <button class="cat-btn active" onclick="filterCategory('All', this)">All Products</button>
+    <button class="cat-btn" onclick="filterCategory('Botanicals', this)">🌿 Dried Botanicals</button>
+    <button class="cat-btn" onclick="filterCategory('Apparel', this)">👕 Apparel & Crochet</button>
+    <button class="cat-btn" onclick="filterCategory('Handicrafts', this)">🏺 Handicrafts</button>
+    <button class="cat-btn" onclick="filterCategory('Electronics', this)">🔌 Electronics</button>
+</div>
+
+<div class="container">
+    <div class="grid" id="productGrid"></div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="modal-overlay" id="cartModal">
+    <div class="cart-panel">
+        <div class="cart-header">
+            <h3>Your Order Cart</h3>
+            <button class="close-btn" onclick="closeCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="checkout-box">
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="custName" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label>Delivery Destination</label>
+                <select id="shipRegion" onchange="updateCartUI()">
+                    <option value="USA">United States (USA) - Air Parcel</option>
+                    <option value="SL">Sri Lanka - Local Courier</option>
+                    <option value="INTL">Other International</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Delivery Address / City</label>
+                <input type="text" id="custAddress" placeholder="Street, City, State/Zip or District">
+            </div>
+            <div id="exportWarning" class="warn-text">⚠️ Note: Your cart includes International Export Only items (available for USA/International shipping only).</div>
+            <div class="summary-row"><span>Subtotal:</span><span id="subTotalText">$0.00</span></div>
+            <div class="summary-row"><span>Estimated Shipping:</span><span id="shippingText">$0.00</span></div>
+            <div class="summary-row summary-total"><span>Total:</span><span id="grandTotalText">$0.00</span></div>
+            <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">📲 Order via WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p><strong>Ceylon Craft & Co.</strong> — Sri Lanka | WhatsApp: +94 71 771 7714</p>
+    <p>Disclaimer: Dried botanical leaves, resins, and natural products are sold strictly for culinary, aromatic, craft, or botanical purposes and are not intended to diagnose, treat, cure, or prevent any disease.</p>
+</footer>
+
+<script>
+    const WHATSAPP_NUMBER = "94717717714";
+    const EXCHANGE_RATE = 300; // Fallback rate if priceLKR is not set
+    let currentCurrency = "USD";
+    let currentCategory = "All";
+    let cart = [];
+
+    const products = [
+        {
+            id: 1,
+            name: "Pata de Vaca Dried Leaves (2500 Leaves)",
+            category: "Botanicals",
+            priceUSD: 260.00,
+            priceLKR: null, // Not sold in LKR (International / USA only)
+            usdOnly: true,
+            desc: "Bulk pack of 2,500 carefully selected and naturally dried Sri Lankan Pata de Vaca leaves.",
+            img: "images/pata-de-vaca.jpg"
+        },
+        {
+            id: 2,
+            name: "Lantana Camara Dried Leaves (1000 Leaves)",
+            category: "Botanicals",
+            priceUSD: 50.00,
+            priceLKR: null, // International / USA only
+            usdOnly: true,
+            desc: "1,000 shade-dried Lantana camara leaves harvested and packed cleanly in Sri Lanka.",
+            img: "images/lantana.jpg"
+        },
+        {
+            id: 3,
+            name: "Natural Cashew Glue / Gum (100g)",
+            category: "Botanicals",
+            priceUSD: 30.00,
+            priceLKR: 3000,
+            usdOnly: false,
+            desc: "100g pure natural Sri Lankan cashew tree resin/gum for craft and botanical uses.",
+            img: "images/cashew-glue.jpg"
+        },
+        {
+            id: 4,
+            name: "2-Year Baby Crochet Kit (4-Piece Set)",
+            category: "Apparel",
+            priceUSD: 40.00,
+            priceLKR: 10000,
+            usdOnly: false,
+            desc: "Handmade yellow & blue crochet dress, hat, headband, and baby shoes set for 2-year-olds.",
+            img: "images/crochet-kit.jpg"
+        },
+        {
+            id: 5,
+            name: "1-Year Baby Crochet Kit (4-Piece Set)",
+            category: "Apparel",
+            priceUSD: 38.00,
+            priceLKR: 9000,
+            usdOnly: false,
+            desc: "Handmade yellow & blue crochet dress, hat, headband, and baby shoes set for 1-year-olds.",
+            img: "images/crochet-kit.jpg"
+        },
+        {
+            id: 6,
+            name: "Hand-Carved Wooden Elephant Sculpture",
+            category: "Handicrafts",
+            priceUSD: 28.00,
+            priceLKR: 8400,
+            usdOnly: false,
+            desc: "Traditional Sri Lankan artisan wood carving finished with natural wax polish.",
+            img: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            id: 7,
+            name: "Woven Reed & Cane Decorative Basket",
+            category: "Handicrafts",
+            priceUSD: 22.00,
+            priceLKR: 6600,
+            usdOnly: false,
+            desc: "Eco-friendly handwoven storage and decor basket crafted by local weavers.",
+            img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            id: 8,
+            name: "Wireless Bluetooth Audio Receiver & Studio Cable Kit",
+            category: "Electronics",
+            priceUSD: 25.00,
+            priceLKR: 7500,
+            usdOnly: false,
+            desc: "Compact Bluetooth 5.3 audio adapter with braided aux cable for home and studio setups.",
+            img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80"
+        }
+    ];
+
+    function getProductDisplayPrice(p, qty = 1) {
+        if (p.usdOnly || currentCurrency === "USD") {
+            return "$" + (p.priceUSD * qty).toFixed(2);
+        } else {
+            const unitLKR = p.priceLKR ? p.priceLKR : Math.round(p.priceUSD * EXCHANGE_RATE);
+            return "Rs. " + (unitLKR * qty).toLocaleString();
+        }
+    }
+
+    function toggleCurrency() {
+        currentCurrency = currentCurrency === "USD" ? "LKR" : "USD";
+        document.getElementById("currencyBtn").innerText = currentCurrency === "USD" ? "Currency: USD ($)" : "Currency: LKR (Rs.)";
+        renderProducts();
+        updateCartUI();
+    }
+
+    function filterCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById("productGrid");
+        const filtered = currentCategory === "All" ? products : products.filter(p => p.category === currentCategory);
+        grid.innerHTML = filtered.map(p => `
+            <div class="card">
+                ${p.usdOnly ? '<span class="export-tag">🇺🇸 USA / Export Only</span>' : ''}
+                <img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x250?text=Ceylon+Craft+%26+Co.'">
+                <div class="card-body">
+                    <div class="card-cat">${p.category}</div>
+                    <div class="card-title">${p.name}</div>
+                    <div class="card-desc">${p.desc}</div>
+                    <div class="card-footer">
+                        <div>
+                            <span class="price">${getProductDisplayPrice(p)}</span>
+                            ${p.usdOnly && currentCurrency === 'LKR' ? '<span class="price-note">International USD Only</span>' : ''}
+                        </div>
+                        <button class="add-btn" onclick="addToCart(${p.id})">+ Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function addToCart(id) {
+        const prod = products.find(p => p.id === id);
+        if (prod.usdOnly && currentCurrency === "LKR") {
+            currentCurrency = "USD";
+            document.getElementById("currencyBtn").innerText = "Currency: USD ($)";
+            renderProducts();
+        }
+        const item = cart.find(c => c.id === id);
+        if (item) {
+            item.qty++;
+        } else {
+            cart.push({ ...prod, qty: 1 });
+        }
+        updateCartUI();
+        openCart();
+    }
+
+    function changeQty(id, delta) {
+        const item = cart.find(c => c.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) {
+            cart = cart.filter(c => c.id !== id);
+        }
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById("cartCount").innerText = count;
+
+        const hasUsdOnly = cart.some(item => item.usdOnly);
+        const regionSelect = document.getElementById("shipRegion");
+        const warnText = document.getElementById("exportWarning");
+
+        if (hasUsdOnly) {
+            if (currentCurrency === "LKR") {
+                currentCurrency = "USD";
+                document.getElementById("currencyBtn").innerText = "Currency: USD ($)";
+                renderProducts();
+            }
+            if (regionSelect.value === "SL") {
+                regionSelect.value = "USA";
+            }
+            warnText.style.display = "block";
+        } else {
+            warnText.style.display = "none";
+        }
+
+        const cartContainer = document.getElementById("cartItems");
+        if (cart.length === 0) {
+            cartContainer.innerHTML = "<p style='color:#6b7280; text-align:center; margin-top:2rem;'>Your cart is empty.</p>";
+        } else {
+            cartContainer.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <div style="font-weight:600; font-size:0.9rem;">${item.name}</div>
+                        <div style="font-size:0.85rem; color:#2d6a4f;">${getProductDisplayPrice(item, item.qty)}</div>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        const region = regionSelect.value;
+        if (currentCurrency === "USD") {
+            const subUSD = cart.reduce((sum, item) => sum + item.priceUSD * item.qty, 0);
+            const shipUSD = subUSD === 0 ? 0 : (region === "SL" ? 1.50 : (region === "USA" ? 12.00 : 14.00));
+            document.getElementById("subTotalText").innerText = "$" + subUSD.toFixed(2);
+            document.getElementById("shippingText").innerText = "$" + shipUSD.toFixed(2);
+            document.getElementById("grandTotalText").innerText = "$" + (subUSD + shipUSD).toFixed(2);
+        } else {
+            const subLKR = cart.reduce((sum, item) => {
+                const unitLKR = item.priceLKR ? item.priceLKR : Math.round(item.priceUSD * EXCHANGE_RATE);
+                return sum + unitLKR * item.qty;
+            }, 0);
+            const shipLKR = subLKR === 0 ? 0 : (region === "SL" ? 450 : 3600);
+            document.getElementById("subTotalText").innerText = "Rs. " + subLKR.toLocaleString();
+            document.getElementById("shippingText").innerText = "Rs. " + shipLKR.toLocaleString();
+            document.getElementById("grandTotalText").innerText = "Rs. " + (subLKR + shipLKR).toLocaleString();
+        }
+    }
+
+    function openCart() { document.getElementById("cartModal").classList.add("open"); }
+    function closeCart() { document.getElementById("cartModal").classList.remove("open"); }
+
+    function sendWhatsAppOrder() {
+        if (cart.length === 0) {
+            alert("Please add at least one product to your cart.");
+            return;
+        }
+        const name = document.getElementById("custName").value.trim() || "Customer";
+        const region = document.getElementById("shipRegion").value;
+        const address = document.getElementById("custAddress").value.trim() || "Not specified";
+
+        let msg = `*New Order - Ceylon Craft & Co.*\n\n`;
+        msg += `*Customer:* ${name}\n`;
+        msg += `*Destination:* ${region}\n`;
+        msg += `*Address:* ${address}\n\n`;
+        msg += `*Items:*\n`;
+        cart.forEach(item => {
+            msg += `- ${item.name} (x${item.qty}) : ${getProductDisplayPrice(item, item.qty)}\n`;
+        });
+        msg += `\n*Subtotal:* ${document.getElementById("subTotalText").innerText}\n`;
+        msg += `*Shipping:* ${document.getElementById("shippingText").innerText}\n`;
+        msg += `*Total:* ${document.getElementById("grandTotalText").innerText}\n`;
+
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank");
+    }
+
+    renderProducts();
+    updateCartUI();
+</script>
+
+</body>
+</html>
