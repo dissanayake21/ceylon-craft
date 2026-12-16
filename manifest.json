@@ -1,19 +1,21 @@
 {
   "name": "Ceylon Craft",
   "short_name": "Ceylon Craft",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Ceylon Craft Web Application",
+  "start_url": "/ceylon-craft/",
+  "scope": "/ceylon-craft/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/images/1797416612468.png",
+      "src": "/ceylon-craft/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/images/1797416971331.png",
+      "src": "/ceylon-craft/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
